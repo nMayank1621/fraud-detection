@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>o
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                        },
+                        accent: {
+                            500: '#ec4899', // Pink
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen selection:bg-brand-500 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">Fraud<span class="text-brand-500">Detector</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-4 text-sm font-medium text-slate-400">
+                    <span class="hover:text-white cursor-pointer transition">Dashboard</span>
+                    <span class="hover:text-white cursor-pointer transition">History</span>
+                    <span class="hover:text-white cursor-pointer transition">Settings</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Input Form -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="glass-panel rounded-2xl p-6 shadow-xl shadow-black/20">
+                    <h2 class="text-xl font-semibold mb-1 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Transaction Details
+                    </h2>
+                    <p class="text-slate-400 text-sm mb-6">Enter transaction parameters to analyze risk.</p>
+                    
+                    <form id="fraud-form" class="space-y-5">
+                        <!-- Amount -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Transaction Amount ($)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+                                <input type="number" id="amount" step="0.01" placeholder="0.00" required
+                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg py-2.5 pl-8 pr-4 text-white placeholder-slate-500 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Switches -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700/50 flex flex-col gap-2 cursor-pointer hover:border-slate-600 transition" onclick="document.getElementById('is_foreign').click()">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-medium text-slate-300">Foreign?</span>
+                                    <input type="checkbox" id="is_foreign" class="w-4 h-4 text-brand-600 rounded bg-slate-700 border-slate-600 focus:ring-brand-500 focus:ring-offset-slate-800">
+                                </div>
+                                <span class="text-xs text-slate-500">Is this international?</span>
+                            </div>
+                            
+                            <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700/50 flex flex-col gap-2 cursor-pointer hover:border-slate-600 transition" onclick="document.getElementById('is_high_risk_country').click()">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-medium text-slate-300">High Risk?</span>
+                                    <input type="checkbox" id="is_high_risk_country" class="w-4 h-4 text-brand-600 rounded bg-slate-700 border-slate-600 focus:ring-brand-500 focus:ring-offset-slate-800">
+                                </div>
+                                <span class="text-xs text-slate-500">Originating country</span>
+                            </div>
+                        </div>
+
+                        <!-- Failed Checks -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1.5">Failed Verification Checks</label>
+                            <input type="range" id="failed_merchant_checks" min="0" max="5" value="0" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>0</span>
+                                <span>1</span>
+                                <span>2</span>
+                                <span>3</span>
+                                <span>4</span>
+                                <span>5+</span>
+                            </div>
+                            <div class="text-center text-sm font-semibold text-brand-400 mt-1" id="failed-val">0</div>
+                        </div>
+
+                        <button type="submit" id="submit-btn" 
+                            class="w-full bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-semibold py-3 px-4 rounded-lg shadow-lg shadow-brand-500/20 transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2">
+                            <span>Analyze Risk</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- System Status -->
+                <div class="glass-panel rounded-xl p-4 flex items-center justify-between text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                        <span class="text-slate-300">System Online</span>
+                    </div>
+                    <span class="text-slate-500 text-xs">Model v1.0.0 (Logistic)</span>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & Visualization -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Placeholder State -->
+                <div id="placeholder-state" class="h-full flex flex-col items-center justify-center glass-panel rounded-2xl p-10 text-center border-dashed border-2 border-slate-700/50">
+                    <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-10 h-10 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-medium text-slate-300">Ready to Analyze</h3>
+                    <p class="text-slate-500 max-w-sm mt-2">Enter transaction details and submit to generate a real-time risk assessment using our AI engine.</p>
+                </div>
+
+                <!-- Results Panel (Hidden by default) -->
+                <div id="results-panel" class="hidden space-y-6 animate-fade-in">
+                    
+                    <!-- Top Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-panel p-5 rounded-xl border-l-4" id="status-card">
+                            <h4 class="text-slate-400 text-xs uppercase tracking-wider font-semibold mb-1">Risk Status</h4>
+                            <div class="flex items-center gap-3">
+                                <div id="status-icon" class="w-8 h-8 rounded-full flex items-center justify-center bg-slate-700"></div>
+                                <span id="status-text" class="text-2xl font-bold text-white">--</span>
+                            </div>
+                        </div>
+                        <div class="glass-panel p-5 rounded-xl">
+                            <h4 class="text-slate-400 text-xs uppercase tracking-wider font-semibold mb-1">Confidence Score</h4>
+                            <div class="flex items-end gap-2">
+                                <span id="prob-text" class="text-3xl font-bold text-brand-400">0%</span>
+                                <span class="text-sm text-slate-500 mb-1">probability of fraud</span>
+                            </div>
+                            <!-- Progress Bar -->
+                            <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+                                <div id="prob-bar" class="h-full bg-brand-500 transition-all duration-1000 ease-out" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Section -->
+                    <div class="glass-panel p-6 rounded-2xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-white">AI Explainability Analysis</h3>
+                            <span class="text-xs px-2 py-1 bg-slate-800 rounded border border-slate-700 text-slate-400">SHAP-like values</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-4 text-center">
+                            Positive values increase fraud risk. Negative values decrease it.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Error Alert -->
+                <div id="error-alert" class="hidden bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="error-msg">Error message here</span>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // const API_BASE = "http://127.0.0.1:8000";
+
+        // UI Elements
+        const form = document.getElementById("fraud-form");
+        const submitBtn = document.getElementById("submit-btn");
+        const rangeInput = document.getElementById("failed_merchant_checks");
+        const rangeVal = document.getElementById("failed-val");
+        
+        const placeholderState = document.getElementById("placeholder-state");
+        const resultsPanel = document.getElementById("results-panel");
+        const errorAlert = document.getElementById("error-alert");
+        const errorMsg = document.getElementById("error-msg");
+
+        // Range input update
+        rangeInput.addEventListener('input', (e) => rangeVal.textContent = e.target.value);
+
+        // Chart instance
+        let riskChart = null;
+
+        // Client-side prediction logic (ported from backend.py)
+        function sigmoid(x) {
+            return 1 / (1 + Math.exp(-x));
+        }
+
+        async function predictFraud(payload) {
+            // Simulate network delay
+            await new Promise(r => setTimeout(r, 600));
+
+            const amount_scaled = payload.amount / 1000.0;
+            
+            // Coefficients
+            const w_bias = -3.0;
+            const w_amount = 2.5;
+            const w_foreign = 1.2;
+            const w_high_risk = 1.5;
+            const w_failed = 0.8;
+            
+            // Contributions
+            const c_bias = w_bias;
+            const c_amount = w_amount * amount_scaled;
+            const c_foreign = w_foreign * payload.is_foreign;
+            const c_high_risk = w_high_risk * payload.is_high_risk_country;
+            const c_failed = w_failed * payload.failed_merchant_checks;
+            
+            const score = c_bias + c_amount + c_foreign + c_high_risk + c_failed;
+            const prob = sigmoid(score);
+            
+            return {
+                fraud_probability: prob,
+                is_fraud: prob >= 0.5,
+                risk_breakdown: {
+                    "Base Risk": c_bias,
+                    "Transaction Amount": c_amount,
+                    "Foreign Transaction": c_foreign,
+                    "High Risk Country": c_high_risk,
+                    "Failed Checks": c_failed
+                }
+            };
+        }
+
+        function updateChart(breakdown) {
+            const ctx = document.getElementById('riskChart').getContext('2d');
+            const labels = Object.keys(breakdown);
+            const data = Object.values(breakdown);
+            
+            // Colors: Red for positive (risk), Green for negative (safe)
+            const colors = data.map(v => v > 0 ? 'rgba(239, 68, 68, 0.7)' : 'rgba(16, 185, 129, 0.7)');
+            const borders = data.map(v => v > 0 ? 'rgba(239, 68, 68, 1)' : 'rgba(16, 185, 129, 1)');
+
+            if (riskChart) riskChart.destroy();
+
+            riskChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Risk Contribution',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: borders,
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#e2e8f0', font: { family: 'Inter' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            // Reset UI
+            errorAlert.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Processing...`;
+
+            try {
+                const amount = parseFloat(document.getElementById("amount").value);
+                const isForeign = document.getElementById("is_foreign").checked ? 1 : 0;
+                const isHighRiskCountry = document.getElementById("is_high_risk_country").checked ? 1 : 0;
+                const failedChecks = parseInt(document.getElementById("failed_merchant_checks").value || "0", 10);
+
+                if (!Number.isFinite(amount) || amount < 0) {
+                    throw new Error("Enter a valid non-negative amount.");
+                }
+
+                const payload = {
+                    amount,
+                    is_foreign: isForeign,
+                    is_high_risk_country: isHighRiskCountry,
+                    failed_merchant_checks: failedChecks
+                };
+
+                // Fake network delay for dramatic effect if response is too fast
+                const [data] = await Promise.all([
+                    predictFraud(payload),
+                    new Promise(r => setTimeout(r, 600))
+                ]);
+
+                // Show Results
+                placeholderState.classList.add('hidden');
+                resultsPanel.classList.remove('hidden');
+
+                // Update Status
+                const statusCard = document.getElementById('status-card');
+                const statusText = document.getElementById('status-text');
+                const statusIcon = document.getElementById('status-icon');
+                const probText = document.getElementById('prob-text');
+                const probBar = document.getElementById('prob-bar');
+
+                const percent = (data.fraud_probability * 100).toFixed(1);
+                probText.textContent = percent + "%";
+                probBar.style.width = percent + "%";
+
+                if (data.is_fraud) {
+                    statusCard.className = "glass-panel p-5 rounded-xl border-l-4 border-red-500 bg-red-500/5";
+                    statusText.textContent = "Potential Fraud";
+                    statusText.className = "text-2xl font-bold text-red-400";
+                    statusIcon.className = "w-8 h-8 rounded-full flex items-center justify-center bg-red-500/20 text-red-500";
+                    statusIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+                    probBar.className = "h-full bg-red-500 transition-all duration-1000 ease-out";
+                    probText.className = "text-3xl font-bold text-red-400";
+                } else {
+                    statusCard.className = "glass-panel p-5 rounded-xl border-l-4 border-emerald-500 bg-emerald-500/5";
+                    statusText.textContent = "Legitimate";
+                    statusText.className = "text-2xl font-bold text-emerald-400";
+                    statusIcon.className = "w-8 h-8 rounded-full flex items-center justify-center bg-emerald-500/20 text-emerald-500";
+                    statusIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                    probBar.className = "h-full bg-emerald-500 transition-all duration-1000 ease-out";
+                    probText.className = "text-3xl font-bold text-emerald-400";
+                }
+
+                // Update Chart
+                if (data.risk_breakdown) {
+                    updateChart(data.risk_breakdown);
+                }
+
+            } catch (err) {
+                console.error(err);
+                errorMsg.textContent = err.message || "An unexpected error occurred.";
+                errorAlert.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>Analyze Risk</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
+            }
+        });
+    </script>
+</body>
+</html>
